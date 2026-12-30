@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Capture real Linux runtime evidence for the presentation/video.
 set -euo pipefail
+export LANG=C.UTF-8
+export LC_ALL=C.UTF-8
 
 cd "$(dirname "$0")/.."
 EVID="demo-evidence"
