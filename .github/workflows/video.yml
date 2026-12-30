@@ -1,0 +1,21 @@
+name: make-demo-video
+
+on:
+  workflow_dispatch:
+
+jobs:
+  video:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Build narrated MP4
+        run: bash scripts/make_video.sh
+      - name: Upload video
+        uses: actions/upload-artifact@v4
+        with:
+          name: apue-demo-video
+          path: APUE_demo_924106840130.mp4

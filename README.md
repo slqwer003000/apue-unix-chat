@@ -157,5 +157,41 @@ tests/smoke_test.py 端到端测试（跨 worker 聊天、长连接、进程自�
 
 ## 7. 运行视频
 
-仓库根目录的 `demo.mp4` 为 Linux 下实际运行录屏（GitHub Actions 的
-Ubuntu runner + Xvfb 录制），和自查表中的时间点一一对应。
+`deliverables/` 中包含讲解 PPT、自查表、PPT 页面与讲解音频；运行视频由
+`make-demo-video` workflow 使用 Ubuntu 24.04 + ffmpeg 生成，和自查表中的时间点
+一一对应。视频中 TUI、服务器日志、sendfile 输出和 18 项端到端测试结果均来自
+GitHub Actions 上的实际运行。
+
+## 8. 自查表视频时间点
+
+| 序号 | 技术点 | 视频位置 |
+|---:|---|---:|
+| 1 | UNIX 编译运行 | 00:00 |
+| 2 | 多线程 | 00:38 |
+| 3 | 多进程 | 00:26 |
+| 4 | 同步网络 | 01:07 |
+| 5 | 异步网络 | 00:38 |
+| 6 | 连接池 | 00:53 |
+| 7 | 锁 | 00:53 |
+| 8 | 条件变量 | 00:53 |
+| 9 | 线程池 | 00:38 |
+| 10 | 进程池 | 00:26 |
+| 11 | ncurses GUI | 01:22 |
+| 12 | 心跳 / 延时 | 01:22 |
+| 13 | 连接池线程安全 | 00:53 |
+| 14 | 互斥防竞态 | 00:53 |
+| 15 | sendfile 零拷贝 | 01:07 |
+| 16 | epoll I/O 多路复用 | 00:38 |
+| 17 | prefork | 00:26 |
+| 18 | 多模块综合 | 00:11 |
+
+## 9. 实测结果
+
+Ubuntu 24.04.5 上的 GitHub Actions 已实际编译并运行：
+
+- `make`：编译通过
+- `python3 tests/smoke_test.py`：18/18 项检查通过
+- 跨 worker 广播、kill -9 后自动拉起、ncurses pty 启动、sendfile HTTP 下载、
+  timerfd 心跳均通过
+- 实验运行的 TUI 和服务器日志保存在 `demo-evidence/`（由 CI 生成）
+
