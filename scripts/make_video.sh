@@ -11,6 +11,11 @@ with open("slides.txt", "w", encoding="utf-8") as out:
     for i, seconds in enumerate(durations, 1):
         out.write(f"file 'deliverables/slides/page-{i:04d}.png'\n")
         out.write(f"duration {seconds:.3f}\n")
+    # ffmpeg's concat demuxer can drop part of the final still's duration; add
+    # the last slide once more so the video stream never ends before the
+    # narration.  -shortest then ends the file exactly at the audio duration.
+    out.write("file 'deliverables/slides/page-0009.png'\n")
+    out.write("duration 4.000\n")
 print("slides:", len(durations), "total:", sum(durations))
 PY
 
