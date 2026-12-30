@@ -24,7 +24,9 @@ Xvfb :99 -screen 0 1600x900x24 -nolisten tcp -ac > /tmp/xvfb.log 2>&1 &
 XVFB_PID=$!
 sleep 1
 
-tmux new-session -d -s demo -n shell -c "$ROOT" bash
+tmux new-session -d -s demo -x 160 -y 54 -n shell -c "$ROOT" bash
+tmux set-option -g default-size 160x54
+tmux set -g window-size manual
 tmux set -g status-left-length 50
 tmux set -g status-right-length 36
 tmux set -g status-style 'bg=#111c2e fg=#8fa7c4'
@@ -39,6 +41,11 @@ xterm -display :99 -geometry 160x55+0+0 -fa 'DejaVu Sans Mono' -fs 11 \
   -e tmux attach-session -t demo > /tmp/xterm.log 2>&1 &
 XTERM_PID=$!
 sleep 1.5
+tmux resize-window -t demo:0 -x 160 -y 54 2>/dev/null || true
+{
+  tmux list-clients -F 'client #{client_width}x#{client_height}' 2>/dev/null || true
+  tmux list-windows -F 'window #{window_name} #{window_width}x#{window_height}' 2>/dev/null || true
+} > /tmp/demo_sizes.txt
 
 START=$(date +%s)
 ffmpeg -hide_banner -loglevel error -y \
@@ -83,12 +90,14 @@ mark prefork
 
 # Server log window (master + workers + epoll/threadpool info)
 tmux new-window -d -t demo:1 -n server -c "$ROOT" "tail -n +1 -f /tmp/apue_demo.log"
+tmux resize-window -t demo:1 -x 160 -y 54 2>/dev/null || true
 tmux select-window -t demo:1
 sleep 3
 mark server_log
 
 # 3) TUI with two clients
 tmux new-window -d -t demo:2 -n tui -c "$ROOT" bash
+tmux resize-window -t demo:2 -x 160 -y 54 2>/dev/null || true
 tmux split-window -h -t demo:2.0 -c "$ROOT"
 tmux send-keys -t demo:2.0 "./bin/apue_tui 127.0.0.1 9000 alice" Enter
 tmux send-keys -t demo:2.1 "./bin/apue_tui 127.0.0.1 9000 bob" Enter
@@ -149,6 +158,7 @@ kill -INT "$FF_PID" 2>/dev/null || true
 wait "$FF_PID" 2>/dev/null || true
 kill "$TIMER_PID" 2>/dev/null || true
 cp "$MARKS" demo_marks.txt
+cp /tmp/demo_sizes.txt demo_sizes.txt 2>/dev/null || true
 tmux kill-server 2>/dev/null || true
 kill "$XTERM_PID" 2>/dev/null || true
 kill "$XVFB_PID" 2>/dev/null || true
