@@ -28,5 +28,4 @@ jobs:
           path: |
             APUE_demo_924106840130.mp4
             demo_marks.txt
-            demo_sizes.txt
             contact.png
