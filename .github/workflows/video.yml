@@ -1,21 +1,31 @@
-name: make-demo-video
+name: record-demo-video
 
 on:
   workflow_dispatch:
 
 jobs:
-  video:
+  record:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install ffmpeg
+      - name: Install runtime and screen-recording dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
-      - name: Build narrated MP4
-        run: bash scripts/make_video.sh
-      - name: Upload video
+          sudo apt-get install -y build-essential libsqlite3-dev libncurses-dev sqlite3 \
+            xvfb xterm tmux ffmpeg fonts-dejavu-core
+      - name: Build
+        run: make -j"$(nproc)"
+      - name: Record real terminal process
+        run: bash scripts/record_demo.sh
+      - name: Create contact sheet
+        run: |
+          ffmpeg -hide_banner -loglevel error -y -i APUE_demo_924106840130.mp4 \
+            -vf "fps=1/8,scale=800:-1,tile=3x3" -frames:v 1 contact.png
+      - name: Upload recording and marks
         uses: actions/upload-artifact@v4
         with:
-          name: apue-demo-video
-          path: APUE_demo_924106840130.mp4
+          name: apue-demo-screen-recording
+          path: |
+            APUE_demo_924106840130.mp4
+            demo_marks.txt
+            contact.png
