@@ -93,7 +93,7 @@ static void redraw_chat(void)
         int color = history_color[i];
         if (color_enabled && color > 0)
             wattron(chat_win, COLOR_PAIR(color));
-        mvwaddnstr(chat_win, i - start, 0, history[i], w - 1);
+        mvwaddnstr(chat_win, i - start, 1, history[i], w - 2);
         if (color_enabled && color > 0)
             wattroff(chat_win, COLOR_PAIR(color));
     }
