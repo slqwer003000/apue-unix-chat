@@ -266,6 +266,7 @@ def main():
         # Structural checks for the remaining checklist features are verified
         # against the compiled source, in addition to the runtime checks above.
         server_c = (SOURCE / "server.c").read_text(encoding="utf-8")
+        common_c = (SOURCE / "common.c").read_text(encoding="utf-8")
         file_c = (SOURCE / "file_server.c").read_text(encoding="utf-8")
         tp_c = (SOURCE / "thread_pool.c").read_text(encoding="utf-8")
         db_c = (SOURCE / "db_pool.c").read_text(encoding="utf-8")
@@ -273,7 +274,8 @@ def main():
               "pthread_mutex_lock" in db_c and "pthread_cond_wait" in db_c and
               "db_pool_acquire" in server_c)
         check("14 mutex-protected shared state / race avoidance",
-              "pthread_mutex_lock" in server_c and
+              "pthread_mutex_lock" in common_c and
+              "pthread_mutexattr_setpshared" in common_c and
               "pthread_mutex_lock" in tp_c)
         check("16 epoll I/O multiplexing", "epoll_wait" in server_c and "epoll_ctl" in server_c)
         check("18 multi-module integration (prefork+epoll+threadpool+dbpool+GUI)",
